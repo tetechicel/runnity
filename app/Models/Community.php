@@ -10,6 +10,8 @@ class Community extends Model
         'city_id',
         'name',
         'category',
+        'members',
+        'short_description',
         'description',
         'location',
         'schedule',
@@ -21,5 +23,10 @@ class Community extends Model
     public function city()
     {
         return $this->belongsTo(City::class);
+    }
+
+    public function schedules()
+    {
+        return $this->hasMany(CommunitySchedule::class);
     }
 }

@@ -3,17 +3,41 @@
 namespace App\Http\Controllers;
 
 use App\Models\Community;
-use Illuminate\Http\Request;
 use App\Models\City;
+use App\Models\CommunitySchedule;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class CommunityController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $communities = Community::with('city')->latest()->get();
-        $cities = City::all();
+        $search = trim((string) $request->query('q', ''));
+        $cityId = $request->query('city');
 
-        return view('admin.communities.index', compact('communities', 'cities'));
+        $communities = Community::with(['city', 'schedules'])
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('name', 'like', "%{$search}%")
+                        ->orWhere('category', 'like', "%{$search}%");
+                });
+            })
+            ->when($cityId, fn ($query) => $query->where('city_id', $cityId))
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+        $cities = City::orderBy('name')->get();
+
+        return view('admin.communities.index', compact('communities', 'cities', 'search', 'cityId'));
+    }
+
+    public function show(Community $community)
+{
+    $community->load(['city', 'schedules']);
+
+    $cities = City::all();
+
+    return view('admin.communities.show', compact('community', 'cities'));
     }
     public function store(Request $request)
     {
@@ -21,9 +45,12 @@ class CommunityController extends Controller
             'city_id' => 'required|exists:cities,id',
             'name' => 'required|max:150',
             'category' => 'required|max:100',
+            'members' => 'required|integer|min:0',
+            'short_description' => 'required|max:255',
             'description' => 'required',
             'location' => 'required',
-            'schedule' => 'required',
+            'schedules' => 'required|array|min:1',
+            'schedules.*' => 'required|json',
             'whatsapp_url' => 'nullable|url',
             'instagram_url' => 'nullable|url',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
@@ -35,18 +62,102 @@ class CommunityController extends Controller
             $imagePath = $request->file('image')->store('communities', 'public');
         }
 
-        Community::create([
+        // Simpan community
+        $community = Community::create([
             'city_id' => $request->city_id,
             'name' => $request->name,
             'category' => $request->category,
+            'members' => $request->members,
+            'short_description' => $request->short_description,
             'description' => $request->description,
             'location' => $request->location,
-            'schedule' => $request->schedule,
+            'schedule' => '',
             'whatsapp_url' => $request->whatsapp_url,
             'instagram_url' => $request->instagram_url,
             'image' => $imagePath,
         ]);
 
+        // Simpan semua jadwal community
+        foreach ($request->schedules as $schedule) {
+            $scheduleData = json_decode($schedule, true);
+
+            $community->schedules()->create([
+                'day' => $scheduleData['day'],
+                'time' => $scheduleData['time'],
+            ]);
+        }
+
         return redirect()->back()->with('success', 'Community added successfully!');
+    }
+
+    public function update(Request $request, Community $community)
+    {
+        $request->validate([
+            'city_id' => 'required|exists:cities,id',
+            'name' => 'required|max:150',
+            'category' => 'required|max:100',
+            'members' => 'required|integer|min:0',
+            'short_description' => 'nullable|max:255',
+            'description' => 'required',
+            'location' => 'required',
+            'schedules' => 'required|array|min:1',
+            'schedules.*' => 'required|json',
+            'whatsapp_url' => 'nullable|url',
+            'instagram_url' => 'nullable|url',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ]);
+
+        $imagePath = $community->image;
+
+        if ($request->hasFile('image')) {
+            if ($community->image) {
+                Storage::disk('public')->delete($community->image);
+            }
+
+            $imagePath = $request->file('image')->store('communities', 'public');
+        }
+
+        // Update data community
+        $community->update([
+            'city_id' => $request->city_id,
+            'name' => $request->name,
+            'category' => $request->category,
+            'members' => $request->members,
+            'short_description' => $request->short_description,
+            'description' => $request->description,
+            'location' => $request->location,
+            'schedule' => '',
+            'whatsapp_url' => $request->whatsapp_url,
+            'instagram_url' => $request->instagram_url,
+            'image' => $imagePath,
+        ]);
+
+        // Hapus jadwal lama
+        $community->schedules()->delete();
+
+        // Simpan jadwal terbaru
+        foreach ($request->schedules as $schedule) {
+            $scheduleData = json_decode($schedule, true);
+
+            $community->schedules()->create([
+                'day' => $scheduleData['day'],
+                'time' => $scheduleData['time'],
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Community updated successfully!');
+    }
+
+    public function destroy(Community $community)
+    {
+        // Hapus gambar
+        if ($community->image) {
+            Storage::disk('public')->delete($community->image);
+        }
+
+        // Hapus community
+        $community->delete();
+
+        return redirect()->back()->with('success', 'Community deleted successfully!');
     }
 }

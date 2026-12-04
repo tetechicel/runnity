@@ -578,6 +578,9 @@
             <a href="{{ route('admin.registrations') }}" class="nav-link" @if(request()->routeIs('admin.registrations')) aria-current="page" @endif
               ><svg class=""><use href="#i-clipboard" /></svg>Registrations</a
             >
+            <a href="{{ route('admin.profile') }}" class="nav-link" @if(request()->routeIs('admin.profile*')) aria-current="page" @endif
+              ><svg class=""><use href="#i-user" /></svg>Profile</a
+            >
           @else
             {{-- ===== MENU USER ===== --}}
             <a href="{{ route('user.dashboard') }}" class="nav-link" @if(request()->routeIs('user.dashboard')) aria-current="page" @endif
