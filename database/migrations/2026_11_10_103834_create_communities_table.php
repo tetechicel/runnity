@@ -21,6 +21,8 @@ return new class extends Migration
             $table->string('schedule');
             $table->string('whatsapp_url')->nullable();
             $table->string('instagram_url')->nullable();
+            $table->integer('members')->default(0);
+            $table->text('short_description')->nullable();
             $table->timestamps();
         });
     }

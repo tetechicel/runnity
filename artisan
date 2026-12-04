@@ -1,4 +1,4 @@
-#!/usr/bin/env php
+icacls .\bootstrap\cache#!/usr/bin/env php
 <?php
 
 use Illuminate\Foundation\Application;

@@ -9,10 +9,27 @@
                 id="greet"
                 class="mt-1.5 font-display text-4xl font-extrabold leading-tight tracking-[-0.03em] sm:text-[40px]"
               >
-                Good morning, Nadia!
+                @php
+                  $jam = now()->hour;
+                  
+                   if ($jam < 12) {
+                      $sapaan = "Good morning";
+                      $motivation = "Feel the morning air and get ready for a run!";
+                  } elseif ($jam < 15) {
+                      $sapaan = "Good afternoon";
+                      $motivation = "Beat some kilometers and you're done!";
+                  } elseif ($jam < 20) {
+                      $sapaan = "Good evening";
+                      $motivation = "Wanna run under the golden sun?";
+                  } else {
+                      $sapaan = "Good night";
+                      $motivation = "Get some rest and recharge your batteries, see you tomorrow!";
+                  }
+              @endphp
+              {{$sapaan}}, {{ auth()->user()->name }}!
               </h1>
               <p class="mt-2 text-muted">
-                Small steps every day add up to big finish lines.
+                {{$motivation}}
               </p>
             </div>
             <a

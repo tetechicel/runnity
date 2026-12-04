@@ -11,17 +11,20 @@ class CitySeeder extends Seeder
     {
         $cities = [
             'Jakarta',
-            'Bekasi',
-            'Bogor',
             'Bandung',
-            'Yogyakarta',
             'Surabaya',
-            'Tangerang',
+            'Yogyakarta',
+            'Semarang',
+            'Malang',
+            'Bogor',
             'Depok',
+            'Bekasi',
         ];
 
         foreach ($cities as $city) {
-            City::firstOrCreate(['name' => $city]);
+            City::firstOrCreate([
+                'name' => $city
+            ]);
         }
     }
 }

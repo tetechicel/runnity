@@ -14,7 +14,8 @@ class Community extends Model
         'location',
         'schedule',
         'whatsapp_url',
-        'instagram_url'
+        'instagram_url',
+        'image'
     ];
 
     public function city()

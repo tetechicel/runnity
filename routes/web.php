@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CommunityController;
 
 // HALAMAN PUBLIK
 Route::get('/', function () {
@@ -39,4 +40,18 @@ Route::middleware(['auth', 'role:user'])->group(function () {
 // ADMIN
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::view('/dashboard', 'admin.dashboard')->name('dashboard');
+
+    // communities
+    Route::get('/communities', [CommunityController::class, 'index'])
+        ->name('communities');
+    Route::post('/communities', [CommunityController::class, 'store'])
+        ->name('communities.store');
+
+    // events
+    Route::view('/events', 'admin.event.index')->name('events');
+    Route::view('/addEvent', 'admin.event.create')->name('addEvent');
+    Route::view('/registrations', 'admin.registrations')->name('registrations');
+    Route::view('/overview', 'admin.overview')->name('overview');
+
 });
+

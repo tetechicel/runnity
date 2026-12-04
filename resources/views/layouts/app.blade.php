@@ -569,13 +569,13 @@
             <a href="{{ route('admin.dashboard') }}" class="nav-link" @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif
               ><svg class=""><use href="#i-grid" /></svg>Dashboard</a
             >
-            <a href="#" class="nav-link"
+            <a href="{{ route('admin.communities') }}" class="nav-link" @if(request()->routeIs('admin.communities')) aria-current="page" @endif
               ><svg class=""><use href="#i-users" /></svg>Communities</a
             >
-            <a href="#" class="nav-link"
+            <a href="{{ route('admin.events') }}" class="nav-link" @if(request()->routeIs('admin.events')) aria-current="page" @endif
               ><svg class=""><use href="#i-ticket" /></svg>Events</a
             >
-            <a href="#" class="nav-link"
+            <a href="{{ route('admin.registrations') }}" class="nav-link" @if(request()->routeIs('admin.registrations')) aria-current="page" @endif
               ><svg class=""><use href="#i-clipboard" /></svg>Registrations</a
             >
           @else
