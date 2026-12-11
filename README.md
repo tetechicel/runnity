@@ -1,59 +1,253 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Runnity
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Runnity adalah aplikasi web berbasis Laravel untuk mendukung pengelolaan
+komunitas lari dan kegiatan olahraga. Aplikasi ini menyediakan area
+publik, dashboard admin, serta dashboard pengguna.
 
-## About Laravel
+## Fitur
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Pengunjung
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+-   Melihat informasi dan statistik komunitas.
+-   Melihat daftar event dan informasi event.
+-   Melihat komunitas yang tersedia.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Pengguna
 
-## Learning Laravel
+-   Melihat dan mendaftar event.
+-   Mengunggah bukti pembayaran untuk event berbayar.
+-   Melihat status pendaftaran dan pembayaran.
+-   Mengikuti training.
+-   Mengelola informasi akun.
+-   Memberikan rating dan feedback website.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### Admin
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+-   Mengelola data event dan poster event.
+-   Mengelola komunitas.
+-   Mengelola dan memantau pendaftaran event.
+-   Memeriksa bukti pembayaran serta menyetujui atau menolak pembayaran.
+-   Mengelola jadwal training.
+-   Melihat ringkasan aktivitas melalui dashboard admin.
 
-## Laravel Sponsors
+> Fitur yang tersedia dapat mengikuti versi aplikasi yang sedang
+> di-deploy.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Teknologi
 
-### Premium Partners
+-   **Framework:** Laravel 12
+-   **Bahasa:** PHP 8.2+
+-   **Database:** MySQL
+-   **Frontend:** Blade, Tailwind CSS, dan JavaScript
+-   **Mail:** SMTP (opsional, untuk email seperti reset password)
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Persyaratan
 
-## Contributing
+Pastikan perangkat sudah memiliki: - PHP 8.2 atau versi yang kompatibel
+dengan project. - Composer. - MySQL atau MariaDB. - Node.js dan npm. -
+Git (opsional).
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Instalasi Lokal
 
-## Code of Conduct
+1.  Clone repository:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+    ``` bash
+    git clone <URL_REPOSITORY>
+    cd Runnity
+    ```
 
-## Security Vulnerabilities
+2.  Install dependency PHP:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+    ``` bash
+    composer install
+    ```
 
-## License
+3.  Install dependency frontend:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+    ``` bash
+    npm install
+    ```
+
+4.  Buat file environment:
+
+    ``` bash
+    cp .env.example .env
+    ```
+
+    Pada Windows, file `.env.example` juga bisa disalin secara manual
+    menjadi `.env`.
+
+5.  Buat application key:
+
+    ``` bash
+    php artisan key:generate
+    ```
+
+6.  Buat database MySQL, kemudian sesuaikan konfigurasi database di
+    `.env`:
+
+    ``` env
+    DB_CONNECTION=mysql
+    DB_HOST=127.0.0.1
+    DB_PORT=3306
+    DB_DATABASE=runnity
+    DB_USERNAME=root
+    DB_PASSWORD=
+    ```
+
+7.  Jalankan migration:
+
+    ``` bash
+    php artisan migrate
+    ```
+
+    Jika project menyediakan seeder dan membutuhkan data awal, jalankan:
+
+    ``` bash
+    php artisan db:seed
+    ```
+
+8.  Buat symbolic link untuk file upload:
+
+    ``` bash
+    php artisan storage:link
+    ```
+
+9.  Build asset frontend:
+
+    ``` bash
+    npm run build
+    ```
+
+10. Jalankan aplikasi:
+
+    ``` bash
+    php artisan serve
+    ```
+
+    Buka alamat lokal yang ditampilkan oleh Laravel di terminal.
+
+## Konfigurasi Email SMTP
+
+Jika fitur email seperti Forgot Password digunakan, isi konfigurasi SMTP
+pada file `.env`. Contoh berikut menggunakan Gmail SMTP:
+
+``` env
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=alamat-email@gmail.com
+MAIL_PASSWORD=google-app-password
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=alamat-email@gmail.com
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+Gunakan Google App Password jika memakai Gmail. Jangan menggunakan
+password login Gmail biasa.
+
+Setelah mengubah konfigurasi, jalankan:
+
+``` bash
+php artisan config:clear
+```
+
+**Keamanan:** Jangan pernah mengunggah file `.env`, password SMTP, API
+key, atau kredensial database ke repository publik. Pastikan `.env`
+masuk ke `.gitignore`. Sediakan `.env.example` tanpa nilai rahasia
+sebagai panduan konfigurasi.
+
+## Menjalankan untuk Deployment
+
+Untuk deployment ke server hosting:
+
+1.  Pastikan versi PHP dan ekstensi PHP sesuai dengan kebutuhan Laravel.
+
+2.  Atur environment production pada `.env`, termasuk database dan SMTP
+    jika digunakan.
+
+3.  Atur document root domain ke folder `public`, bukan ke folder utama
+    project.
+
+4.  Install dependency production:
+
+    ``` bash
+    composer install --no-dev --optimize-autoloader
+    ```
+
+5.  Build asset frontend:
+
+    ``` bash
+    npm ci
+    npm run build
+    ```
+
+6.  Jalankan migration pada database production setelah memastikan
+    konfigurasi database benar:
+
+    ``` bash
+    php artisan migrate --force
+    ```
+
+7.  Pastikan folder `storage` dan `bootstrap/cache` dapat ditulis oleh
+    aplikasi.
+
+8.  Pastikan symbolic link storage tersedia agar file upload dapat
+    diakses.
+
+9.  Aktifkan konfigurasi production:
+
+    ``` env
+    APP_ENV=production
+    APP_DEBUG=false
+    ```
+
+10. Bersihkan dan cache konfigurasi:
+
+    ``` bash
+    php artisan optimize
+    ```
+
+Jangan menjalankan `migrate:fresh` pada server production karena
+perintah tersebut menghapus seluruh tabel beserta datanya.
+
+## Struktur Direktori Penting
+
+``` text
+app/
+  Http/Controllers/   # Controller aplikasi
+  Models/             # Model dan relasi database
+
+database/
+  migrations/         # Struktur tabel database
+  seeders/            # Data awal (jika tersedia)
+
+public/
+  # Entry point aplikasi dan asset publik
+
+resources/
+  views/              # Blade templates
+  css/                # Source CSS
+  js/                 # Source JavaScript
+
+routes/
+  web.php             # Definisi route web
+
+storage/
+  app/public/         # File upload yang disimpan secara publik
+
+.env.example          # Contoh konfigurasi environment
+```
+
+## Catatan
+
+-   Sesuaikan nama database, kredensial, dan konfigurasi server dengan
+    lingkungan masing-masing.
+-   Pastikan backup database dilakukan secara berkala.
+-   Jangan membagikan kredensial atau data pribadi pengguna.
+-   Untuk dokumentasi resmi framework, kunjungi [Laravel
+    Documentation](https://laravel.com/docs).
+
+------------------------------------------------------------------------
+
+Dibuat untuk project **Runnity**.
