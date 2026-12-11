@@ -6,6 +6,9 @@ use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminProfileController;
+use App\Http\Controllers\UserProfileController;
+use App\Http\Controllers\TrainingScheduleController;
+
 
 // HALAMAN PUBLIK
 Route::get('/', function () {
@@ -31,13 +34,58 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 // USER
 Route::middleware(['auth', 'role:user'])->group(function () {
-    Route::view('/dashboard', 'user.dashboard')->name('user.dashboard');
-    Route::view('/user/communities', 'user.communities')->name('user.communities');
-    Route::view('/user/events', 'user.events')->name('user.events');
-    Route::view('/user/training', 'user.training')->name('user.training');
-    Route::view('/user/profile', 'user.profile')->name('user.profile');
-    Route::view('/user/addTraining', 'user.addTraining')->name('user.addTraining');
-    Route::post('/user/addTraining', [AuthController::class, 'addTraining'])->name('user.addTraining.post');
+
+    // Dashboard
+    Route::view('/dashboard', 'user.dashboard')
+        ->name('user.dashboard');
+
+    // Profile
+    Route::get('/profile', [UserProfileController::class, 'show'])
+        ->name('user.profile');
+
+    Route::put('/profile', [UserProfileController::class, 'update'])
+        ->name('user.profile.update');
+
+    Route::put('/profile/password', [UserProfileController::class, 'updatePassword'])
+        ->name('user.profile.password');
+
+    // Communities
+    Route::get('/user/communities', [CommunityController::class, 'userIndex'])
+        ->name('user.communities');
+
+    Route::get('/user/communities/{community}', [CommunityController::class, 'userShow'])
+    ->name('user.communities.show');
+
+    // Events
+    Route::get('/user/event', [EventController::class, 'userIndex'])
+        ->name('user.events');
+         
+    Route::get('/user/event/{event}', [EventController::class, 'userShow'])
+    ->name('user.events.show');
+
+    // Training
+    Route::get('/user/training', [TrainingScheduleController::class, 'index'])
+        ->name('user.training');
+    Route::get('/user/training/add', [TrainingScheduleController::class, 'create'])
+        ->name('user.add.training');
+    Route::post('/user/training', [TrainingScheduleController::class, 'store'])
+        ->name('user.training.store');
+    Route::post('/training/{id}/complete', [TrainingScheduleController::class, 'complete'])
+        ->name('user.training.complete');
+    Route::delete('/training/{id}', [TrainingScheduleController::class, 'destroy'])
+        ->name('user.training.destroy');
+
+    // Rating
+    Route::view('/user/rating', 'user.rating')
+        ->name('user.rating');
+
+    // Halaman form registrasi
+    Route::get('/user/event/{event}/register', [EventController::class, 'registration'])
+        ->name('user.events.registration');
+    Route::post('/user/event/{event}/register', [EventController::class, 'register'])
+        ->name('user.events.register');
+    Route::get('/user/event-registration/{registration}/notice', [EventController::class, 'notice'])
+    ->name('user.events.notice');
 });
 
 // ADMIN
@@ -62,10 +110,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 
     // EVENTS
-    Route::get('/events', [EventController::class, 'index'])->name('events');
-    Route::post('/events', [EventController::class, 'store'])->name('events.store');
-    Route::put('/events/{event}', [EventController::class, 'update'])->name('events.update');
-    Route::delete('/events/{event}', [EventController::class, 'destroy'])->name('events.destroy');
+    Route::get('/events', [EventController::class, 'index'])
+        ->name('events');
+    Route::post('/events', [EventController::class, 'store'])
+        ->name('events.store');
+    Route::put('/events/{event}', [EventController::class, 'update'])
+        ->name('events.update');
+    Route::delete('/events/{event}', [EventController::class, 'destroy'])
+        ->name('events.destroy');
+    Route::get('/events/{event}', [EventController::class, 'show'])
+        ->name('events.show');
 
     // REGISTRATIONS
     Route::get('/registrations', [AdminDashboardController::class, 'registrations'])->name('registrations');

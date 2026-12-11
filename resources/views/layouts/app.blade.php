@@ -586,16 +586,16 @@
             <a href="{{ route('user.dashboard') }}" class="nav-link" @if(request()->routeIs('user.dashboard')) aria-current="page" @endif
               ><svg class=""><use href="#i-grid" /></svg>Dashboard</a
             >
-            <a href="{{ route('user.communities') }}" class="nav-link" @if(request()->routeIs('user.communities')) aria-current="page" @endif
+            <a href="{{ route('user.communities') }}" class="nav-link" @if(request()->routeIs('user.communities*')) aria-current="page" @endif
               ><svg class=""><use href="#i-users" /></svg>Communities</a
             >
-            <a href="{{ route('user.events') }}" class="nav-link" @if(request()->routeIs('user.events')) aria-current="page" @endif
+            <a href="{{ route('user.events') }}" class="nav-link" @if(request()->routeIs('user.events*')) aria-current="page" @endif
               ><svg class=""><use href="#i-ticket" /></svg>Events</a
             >
-            <a href="{{ route('user.training') }}" class="nav-link" @if(request()->routeIs('user.training')) aria-current="page" @endif
+            <a href="{{ route('user.training') }}" class="nav-link" @if(request()->routeIs('user.training*')) aria-current="page" @endif
               ><svg class=""><use href="#i-calendar" /></svg>My Schedule</a
             >
-            <a href="{{ route('user.profile') }}" class="nav-link" @if(request()->routeIs('user.profile')) aria-current="page" @endif
+            <a href="{{ route('user.profile') }}" class="nav-link" @if(request()->routeIs('user.profile*')) aria-current="page" @endif
               ><svg class=""><use href="#i-user" /></svg>Profile</a
             >
           @endif
@@ -619,9 +619,23 @@
             class="flex items-center gap-3 rounded-2xl border border-line bg-white p-3"
           >
             <span
-              class="grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand to-brand-soft text-sm font-bold text-white"
-              >{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span
+                id="avatar"
+                class="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-brand to-brand-soft text-sm font-bold text-white"
+                aria-hidden="true"
             >
+                @if (auth()->user()->profile_photo_path)
+                    <img
+                        id="avatar-photo"
+                        src="{{ asset('storage/' . auth()->user()->profile_photo_path) }}"
+                        alt="{{ auth()->user()->name }}"
+                        class="h-full w-full rounded-full object-cover"
+                    />
+                @else
+                    <span id="avatar-initials">
+                        {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
+                    </span>
+                @endif
+            </span>
             <span class="min-w-0 flex-1"
               ><span class="block truncate text-sm font-semibold leading-5"
                 >{{ auth()->user()->name }}</span

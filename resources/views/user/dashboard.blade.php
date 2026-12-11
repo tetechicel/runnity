@@ -44,7 +44,7 @@
                 {{ $motivation }}
               </p>
             </div>
-            <a href="{{ route('user.addTraining') }}" class="btn-primary mt-2 h-12 px-6"
+            <a href="{{ route('user.add.training') }}" class="btn-primary mt-2 h-12 px-6"
               ><svg class="size-4"><use href="#i-calendar-plus" /></svg> Add
               Training</a
             >
@@ -309,7 +309,7 @@
               </p>
               <p class="text-sm text-muted">Register for a race</p></a
             ><a
-              href="{{ route('user.addTraining') }}"
+              href="{{ route('user.add.training') }}"
               class="group rounded-[24px] border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:border-ink/30 hover:shadow-md"
               ><span
                 class="grid size-11 place-items-center rounded-2xl bg-paper text-ink/70 transition group-hover:bg-brand-tint group-hover:text-brand"

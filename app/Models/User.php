@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Models\TrainingSchedule;
+use App\Models\TrainingCompletion;
 
 class User extends Authenticatable
 {
@@ -29,6 +32,14 @@ class User extends Authenticatable
     public function trainingSchedules()
     {
         return $this->hasMany(TrainingSchedule::class);
+    }
+
+    public function trainingCompletions()
+    {
+        return $this->hasManyThrough(
+            TrainingCompletion::class,
+            TrainingSchedule::class
+        );
     }
 
     public function eventRegistrations()

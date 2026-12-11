@@ -6,9 +6,65 @@ use App\Models\Event;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use App\Models\EventRegistration;
+use Illuminate\Validation\Rule;
 
 class EventController extends Controller
 {
+
+    // MENAMPILKAN EVENT UNTUK USER
+    public function userIndex(Request $request)
+    {
+        $search = trim($request->query('q', ''));
+        $city = $request->query('city', '');
+
+        // Mengambil semua daftar kota
+        $cities = Event::whereNotNull('city')
+            ->distinct()
+            ->orderBy('city')
+            ->pluck('city');
+
+        // Menghitung seluruh event
+        $totalEvents = Event::count();
+
+        // Mengambil event berdasarkan pencarian dan filter
+        $events = Event::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('name', 'like', "%{$search}%")
+                        ->orWhere('city', 'like', "%{$search}%")
+                        ->orWhere('venue', 'like', "%{$search}%")
+                        ->orWhere('categories', 'like', "%{$search}%");
+                });
+            })
+            ->when($city !== '', function ($query) use ($city) {
+                $query->where('city', $city);
+            })
+            ->orderBy('event_date', 'asc')
+            ->get();
+
+        return view('user.event.index', compact(
+            'events',
+            'cities',
+            'search',
+            'city',
+            'totalEvents'
+        ));
+    }
+
+    // MENAMPILKAN DETAIL EVENT UNTUK ADMIN
+    public function show(Event $event)
+    {
+        return view('admin.event.show', compact('event'));
+    }
+
+
+    // MENAMPILKAN DETAIL EVENT UNTUK USER
+    public function userShow(Event $event)
+    {
+        return view('user.event.show', compact('event'));
+    }
+
     // MENAMPILKAN SEMUA EVENT
     public function index(Request $request)
     {
@@ -132,5 +188,113 @@ class EventController extends Controller
         return redirect()
             ->route('admin.events')
             ->with('success', 'Event berhasil dihapus!');
+    }
+
+
+
+    // MENAMPILKAN HALAMAN REGISTRASI
+    public function registration(Event $event)
+    {
+        $user = auth()->user();
+
+        // Memeriksa apakah registrasi sudah ditutup
+        if (
+            $event->event_date < now() ||
+            ($event->registration_deadline && $event->registration_deadline < now())
+        ) {
+            return redirect()
+                ->route('user.events.show', $event->id)
+                ->with('error', 'Registration for this event is already closed.');
+        }
+
+        // Memeriksa apakah user sudah pernah mendaftar
+        $alreadyRegistered = EventRegistration::where('user_id', auth()->id())
+            ->where('event_id', $event->id)
+            ->exists();
+
+        if ($alreadyRegistered) {
+            return redirect()
+                ->route('user.events.show', $event->id)
+                ->with('error', 'You have already registered for this event.');
+        }
+
+        return view('user.event.registration', compact('event', 'user'));
+    }
+
+
+    // MENYIMPAN REGISTRASI EVENT
+    public function register(Request $request, Event $event)
+    {
+        // Memeriksa batas waktu registrasi
+        if (
+            $event->event_date < now() ||
+            ($event->registration_deadline && $event->registration_deadline < now())
+        ) {
+            return back()->with('error', 'Registration for this event is already closed.');
+        }
+
+        // Memeriksa registrasi ganda
+        $alreadyRegistered = EventRegistration::where('user_id', auth()->id())
+            ->where('event_id', $event->id)
+            ->exists();
+
+        if ($alreadyRegistered) {
+            return redirect()
+                ->route('user.events.show', $event->id)
+                ->with('error', 'You have already registered for this event.');
+        }
+
+        // Mengambil kategori yang tersedia
+        $categories = array_filter(
+            preg_split('/[,;|]+/', $event->categories ?? '')
+        );
+
+        // Validasi form
+        $validated = $request->validate([
+            'phone' => ['required', 'string', 'max:20'],
+            'category' => ['nullable', 'string', Rule::in($categories)],
+            'payment_proof' => [
+                $event->registration_fee > 0 ? 'required' : 'nullable',
+                'image',
+                'mimes:jpg,jpeg,png',
+                'max:2048',
+            ],
+        ]);
+
+        // Upload bukti pembayaran
+        $paymentProof = null;
+
+        if ($request->hasFile('payment_proof')) {
+            $paymentProof = $request->file('payment_proof')
+                ->store('payment-proofs', 'public');
+        }
+
+        // Menyimpan data registrasi
+        $registration =EventRegistration::create([
+            'user_id' => auth()->id(),
+            'event_id' => $event->id,
+            'full_name' => auth()->user()->name,
+            'email' => auth()->user()->email,
+            'phone' => $validated['phone'],
+            'category' => $validated['category'] ?? null,
+            'payment_proof' => $paymentProof,
+            'registration_status' => 'pending',
+        ]);
+
+    return redirect()->route('user.events.notice', $registration->id);
+    }
+
+    // MENAMPILKAN NOTICE REGISTRASI
+    public function notice(EventRegistration $registration)
+    {
+        // Memastikan registrasi milik user yang sedang login
+        abort_unless(
+            $registration->user_id === auth()->id(),
+            403
+        );
+
+        $registration->load('event', 'user');
+
+        return view('user.event.notice', compact('registration'));
     }
 }

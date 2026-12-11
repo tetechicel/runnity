@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Community;
+use App\Models\Event;
 use App\Models\City;
 use App\Models\CommunitySchedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+
 
 class CommunityController extends Controller
 {
@@ -159,5 +161,64 @@ class CommunityController extends Controller
         $community->delete();
 
         return redirect()->back()->with('success', 'Community deleted successfully!');
+    }
+
+    public function userIndex(Request $request)
+    {
+        $search = trim((string) $request->query('q', ''));
+        $cityId = $request->query('city');
+
+        $communities = Community::with(['city', 'schedules'])
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('name', 'like', "%{$search}%")
+                        ->orWhere('category', 'like', "%{$search}%");
+                });
+            })
+            ->when($cityId, function ($query) use ($cityId) {
+                $query->where('city_id', $cityId);
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        $cities = City::orderBy('name')->get();
+
+        return view('user.communities.index', compact(
+            'communities',
+            'cities',
+            'search',
+            'cityId'
+        ));
+    }
+
+    public function userShow(Community $community)
+    {
+        // Ambil data city dan schedules
+        $community->load(['city', 'schedules']);
+
+        // Upcoming events berdasarkan kota community
+        $upcomingEvents = Event::where('city', $community->city->name ?? '')
+            ->where('event_date', '>=', now())
+            ->orderBy('event_date', 'asc')
+            ->take(3)
+            ->get();
+
+        // Related communities berdasarkan kota atau kategori
+        $relatedCommunities = Community::with('city')
+            ->where('id', '!=', $community->id)
+            ->where(function ($query) use ($community) {
+                $query->where('city_id', $community->city_id)
+                    ->orWhere('category', $community->category);
+            })
+            ->latest()
+            ->take(3)
+            ->get();
+
+        return view('user.communities.show', compact(
+            'community',
+            'upcomingEvents',
+            'relatedCommunities'
+        ));
     }
 }

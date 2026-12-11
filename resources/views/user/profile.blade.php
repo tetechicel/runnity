@@ -30,54 +30,107 @@
                     class="-mt-[50px] grid size-[100px] place-items-center rounded-full border-4 border-white bg-gradient-to-br from-brand to-brand-soft font-display text-[40px] font-extrabold text-white"
                     aria-hidden="true"
                   >
-                    RP
+                    @if ($user->profile_photo_path)
+                      <img id="avatar-photo" src="{{ asset('storage/' . $user->profile_photo_path) }}" alt="{{ $user->name }}" class="h-full w-full rounded-full object-cover" />
+                    @else
+                      <span id="avatar-initials">{{ strtoupper(substr($user->name, 0, 2)) }}</span>
+                    @endif
                   </div>
-                  <div id="form" class="mt-7 space-y-5">
+                  <form id="form" action="{{ route('user.profile.update') }}" method="POST" enctype="multipart/form-data" class="mt-4 space-y-5">
+                    @csrf
+                    @method('PUT')
+                    <div>
+                    <label for="profile_photo" class="text-sm font-semibold text-brand-dark hover:underline">Change profile photo</label>
+                    <input id="profile_photo" name="profile_photo" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="sr-only" />
+                    <p class="mt-1 text-xs text-muted">JPG, JPEG, PNG, or WEBP. Maximum 2 MB.</p>
+                    @error('profile_photo', 'profile')
+                      <p class="mt-1 text-sm text-red-600" role="alert">{{ $message }}</p>
+                    @enderror
+                    </div>
                     <div>
                       <label for="name" class="lbl">Full Name</label
                       ><input
                         id="name"
+                        name="name"
                         class="field h-12 text-base"
-                        value="Rizky Pratama"
+                        value="{{ old('name', $user->name) }}"
                         autocomplete="name"
+                        required
                       />
-                      <p class="err hidden" role="alert"></p>
+                      @error('name', 'profile')
+                        <p class="err" role="alert">{{ $message }}</p>
+                      @else
+                        <p class="err hidden" role="alert"></p>
+                      @enderror
                     </div>
                     <div>
                       <label for="email" class="lbl">Email Address</label
                       ><input
                         id="email"
+                        name="email"
+                        type="email"
                         class="field h-12 bg-paper text-base"
-                        value="rizky@runnity.id"
-                        readonly
+                        value="{{ old('email', $user->email) }}"
                         aria-describedby="email-hint"
+                        autocomplete="email"
+                        required
                       />
-                      <p id="email-hint" class="mt-2 text-xs text-muted">
-                        Email can’t be changed in this prototype.
-                      </p>
+                      @error('email', 'profile')
+                        <p class="err" role="alert">{{ $message }}</p>
+                      @else
+                        <p id="email-hint" class="mt-2 text-xs text-muted">
+                          You can update the email address for your account.
+                        </p>
+                      @enderror
                     </div>
-                    <p
-                      id="saved"
-                      class="hidden rounded-2xl bg-emerald-50 p-3 text-sm font-medium text-emerald-700"
-                      role="status"
-                    >
-                      Profile updated.
-                    </p>
+                    @if (session('profile_success'))
+                      <p id="saved" class="rounded-2xl bg-emerald-50 p-3 text-sm font-medium text-emerald-700" role="status">
+                        {{ session('profile_success') }}
+                      </p>
+                    @endif
                     <div class="flex items-center gap-4 pt-1">
+                      <button type="submit" class="btn-primary h-12 px-6">Save Changes</button>
                       <a
-                        href="userDashboard.html"
-                        class="btn-primary h-12 px-6"
-                      >
-                        Save Changes</a
-                      ><a
-                        href="userDashboard.html"
+                        href="{{ route('user.dashboard') }}"
                         class="text-sm font-semibold text-ink transition hover:text-brand-dark"
                       >
                         Cancel
                       </a>
                     </div>
-                  </div>
+                  </form>
                 </div>
+              </section>
+
+              <section class="rounded-[32px] border border-line bg-white p-8">
+                <h2 class="font-display text-xl font-bold tracking-[-0.02em]">Change Password</h2>
+                <p class="mt-2 text-sm text-muted">Enter your current password and choose a new one.</p>
+                <form action="{{ route('user.profile.password') }}" method="POST" class="mt-5 space-y-5">
+                  @csrf
+                  @method('PUT')
+                  <div>
+                    <label for="current_password" class="lbl">Current Password</label>
+                    <input id="current_password" name="current_password" type="password" autocomplete="current-password" class="field h-12" required />
+                    @error('current_password', 'password')
+                      <p class="mt-1 text-sm text-red-600" role="alert">{{ $message }}</p>
+                    @enderror
+                  </div>
+                  <div>
+                    <label for="new_password" class="lbl">New Password</label>
+                    <input id="new_password" name="new_password" type="password" autocomplete="new-password" class="field h-12" required />
+                    <p class="mt-1 text-xs text-muted">At least 8 characters.</p>
+                    @error('new_password', 'password')
+                      <p class="mt-1 text-sm text-red-600" role="alert">{{ $message }}</p>
+                    @enderror
+                  </div>
+                  <div>
+                    <label for="new_password_confirmation" class="lbl">Confirm New Password</label>
+                    <input id="new_password_confirmation" name="new_password_confirmation" type="password" autocomplete="new-password" class="field h-12" required />
+                  </div>
+                  @if (session('password_success'))
+                    <p class="rounded-2xl bg-emerald-50 p-3 text-sm font-medium text-emerald-700" role="status">{{ session('password_success') }}</p>
+                  @endif
+                  <button type="submit" class="btn-primary h-12 px-6">Update Password</button>
+                </form>
               </section>
 
               <div class="grid grid-cols-3 gap-4">
@@ -208,16 +261,26 @@
                 <a href="login.html" class="btn-outline h-12 w-full gap-2"
                   ><svg class="size-4"><use href="#i-logout" /></svg> Logout</a
                 >
-                <a
-                  href="userDashboard.html"
-                  class="mt-4 flex w-full items-center justify-center gap-2 text-xs font-semibold text-ink/60 transition hover:text-ink"
-                >
-                  <svg class="size-3.5"><use href="#i-reset" /></svg> Reset
-                  prototype demo data
-                </a>
+
               </section>
             </aside>
           </div>
         </div>
       </main>
+<script>
+  const profilePhotoInput = document.getElementById('profile_photo');
+  if (profilePhotoInput) {
+    profilePhotoInput.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const preview = document.createElement('img');
+      preview.id = 'avatar-photo';
+      preview.alt = 'Profile photo preview';
+      preview.className = 'h-full w-full rounded-full object-cover';
+      preview.src = URL.createObjectURL(file);
+      document.getElementById('avatar').replaceChildren(preview);
+    });
+  }
+</script>
 @endsection
