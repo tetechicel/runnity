@@ -1,7 +1,8 @@
 @extends('layouts.app')
 
 @section('content')
-      <main class="min-w-0 px-4 py-8 sm:px-8 lg:px-8 lg:py-10">
+
+<main class="min-w-0 px-4 py-8 sm:px-8 lg:px-8 lg:py-10">
         <div
           class="mx-auto grid max-w-[928px] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]"
         >
@@ -21,32 +22,53 @@
               Your feedback helps us improve the Runnity experience for
               everyone.
             </p>
-            <div id="form" class="mt-8">
+
+            @php
+                $selectedRating = old('rating', $userRating->rating ?? 0);
+            @endphp
+
+            <form id="form" class="mt-8" method="POST" action="{{ route('user.rating.store') }}">
+              @csrf
+
               <p class="text-sm font-medium" id="rate-label">
                 Your rating
                 <span class="text-red-600" aria-hidden="true">*</span>
               </p>
+
+              <input
+                type="hidden"
+                name="rating"
+                id="rating"
+                value="{{ $selectedRating }}"
+              >
+
               <div
                 id="picker"
                 class="mt-3 flex gap-2"
                 role="group"
                 aria-labelledby="rate-label"
               >
-                <svg class="size-5 text-brand" aria-hidden="true">
-                  <use href="#i-star" /></svg
-                ><svg class="size-5 text-brand" aria-hidden="true">
-                  <use href="#i-star" /></svg
-                ><svg class="size-5 text-brand" aria-hidden="true">
-                  <use href="#i-star" /></svg
-                ><svg class="size-5 text-brand" aria-hidden="true">
-                  <use href="#i-star" /></svg
-                ><svg class="size-5 text-brand" aria-hidden="true">
-                  <use href="#i-star" />
-                </svg>
+                @for ($i = 1; $i <= 5; $i++)
+                  <button
+                    type="button"
+                    class="rating-star"
+                    data-rating="{{ $i }}"
+                    aria-label="{{ $i }} stars"
+                  >
+                    <svg class="size-5 {{ $i <= $selectedRating ? 'text-brand' : 'text-[#e3e1dc]' }}">
+                      <use href="#i-star" />
+                    </svg>
+                  </button>
+                @endfor
               </div>
+
               <p id="value" class="mt-3 text-sm font-semibold text-brand-dark">
-                Sample rating: 5 / 5
+                {{ $selectedRating > 0 ? 'Your rating: ' . $selectedRating . ' / 5' : 'Select your rating' }}
               </p>
+
+              @error('rating')
+                <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+              @enderror
 
               <div class="mt-6">
                 <div class="mb-2 flex items-baseline justify-between">
@@ -55,23 +77,30 @@
                 </div>
                 <textarea
                   id="text"
+                  name="feedback"
                   rows="5"
                   maxlength="500"
                   class="field h-[148px]"
                   placeholder="Tell us what you think about Runnity..."
-                ></textarea>
+                >{{ old('feedback', $userRating->feedback ?? '') }}</textarea>
                 <p class="mt-3 text-xs text-muted">
-                  <span id="count">0</span>/500 characters
+                  <span id="count">{{ strlen(old('feedback', $userRating->feedback ?? '')) }}</span>/500 characters
                 </p>
+
+                @error('feedback')
+                  <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                @enderror
               </div>
-              <a
-                href="rateSubmitted.html"
+
+              <button
+                type="submit"
                 class="btn-primary mt-7 h-[52px] px-8 text-base"
               >
                 Submit Rating
-              </a>
-            </div>
+              </button>
+            </form>
           </section>
+
           <div class="space-y-5 lg:mt-6">
             <section
               class="rounded-[28px] border border-line bg-white p-6"
@@ -86,330 +115,152 @@
               <p class="mt-3 flex items-baseline gap-2">
                 <span
                   class="font-display text-[56px] font-extrabold leading-none tracking-[-0.04em]"
-                  >4.5</span
+                  >{{ number_format($averageRating, 1) }}</span
                 ><span class="text-sm text-muted">/ 5</span>
               </p>
+
               <div class="mt-2">
                 <span
                   class="inline-flex gap-0.5 align-middle"
                   role="img"
-                  aria-label="4.5 out of 5 stars"
-                  ><span class="relative inline-block size-5"
-                    ><span class="absolute inset-0 text-[#e3e1dc]"
-                      ><svg class="size-5">
-                        <use href="#i-star" /></svg></span
-                    ><span
-                      class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                      ><svg class="size-5">
-                        <use href="#i-star" /></svg></span></span
-                  ><span class="relative inline-block size-5"
-                    ><span class="absolute inset-0 text-[#e3e1dc]"
-                      ><svg class="size-5">
-                        <use href="#i-star" /></svg></span
-                    ><span
-                      class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                      ><svg class="size-5">
-                        <use href="#i-star" /></svg></span></span
-                  ><span class="relative inline-block size-5"
-                    ><span class="absolute inset-0 text-[#e3e1dc]"
-                      ><svg class="size-5">
-                        <use href="#i-star" /></svg></span
-                    ><span
-                      class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                      ><svg class="size-5">
-                        <use href="#i-star" /></svg></span></span
-                  ><span class="relative inline-block size-5"
-                    ><span class="absolute inset-0 text-[#e3e1dc]"
-                      ><svg class="size-5">
-                        <use href="#i-star" /></svg></span
-                    ><span
-                      class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                      ><svg class="size-5">
-                        <use href="#i-star" /></svg></span></span
-                  ><span class="relative inline-block size-5"
-                    ><span class="absolute inset-0 text-[#e3e1dc]"
-                      ><svg class="size-5">
-                        <use href="#i-star" /></svg></span
-                    ><span
-                      class="absolute inset-y-0 left-0 overflow-hidden text-brand w-1/2"
-                      ><svg class="size-5">
-                        <use href="#i-star" /></svg></span></span
-                ></span>
+                  aria-label="{{ number_format($averageRating, 1) }} out of 5 stars"
+                >
+                  @for ($i = 1; $i <= 5; $i++)
+                    @php
+                        $starFill = max(0, min(100, ($averageRating - ($i - 1)) * 100));
+                    @endphp
+                    <span class="relative inline-block size-5">
+                      <span class="absolute inset-0 text-[#e3e1dc]">
+                        <svg class="size-5">
+                          <use href="#i-star" />
+                        </svg>
+                      </span>
+                      <span
+                        class="absolute inset-y-0 left-0 overflow-hidden text-brand"
+                        style="width: {{ $starFill }}%"
+                      >
+                        <svg class="size-5">
+                          <use href="#i-star" />
+                        </svg>
+                      </span>
+                    </span>
+                  @endfor
+                </span>
               </div>
-              <p class="mt-3 text-sm text-muted">12 total ratings</p>
+
+              <p class="mt-3 text-sm text-muted">{{ $totalRatings }} total ratings</p>
+
               <ul class="mt-6 space-y-3">
-                <li class="flex items-center gap-3 text-sm">
-                  <span class="w-3 font-semibold">5</span
-                  ><span
-                    class="h-2 flex-1 overflow-hidden rounded-full bg-paper"
+                @for ($i = 5; $i >= 1; $i--)
+                  @php
+                      $percentage = $totalRatings > 0
+                          ? ($ratingCounts[$i] / $totalRatings) * 100
+                          : 0;
+                  @endphp
+                  <li class="flex items-center gap-3 text-sm">
+                    <span class="w-3 font-semibold">{{ $i }}</span
                     ><span
-                      class="block h-full rounded-full bg-brand w-[58%]"
-                    ></span></span
-                  ><span class="w-4 text-right text-muted">7</span>
-                </li>
-                <li class="flex items-center gap-3 text-sm">
-                  <span class="w-3 font-semibold">4</span
-                  ><span
-                    class="h-2 flex-1 overflow-hidden rounded-full bg-paper"
+                      class="h-2 flex-1 overflow-hidden rounded-full bg-paper"
                     ><span
-                      class="block h-full rounded-full bg-brand w-[33%]"
+                      class="block h-full rounded-full bg-brand"
+                      style="width: {{ $percentage }}%"
                     ></span></span
-                  ><span class="w-4 text-right text-muted">4</span>
-                </li>
-                <li class="flex items-center gap-3 text-sm">
-                  <span class="w-3 font-semibold">3</span
-                  ><span
-                    class="h-2 flex-1 overflow-hidden rounded-full bg-paper"
-                    ><span
-                      class="block h-full rounded-full bg-brand w-[8%]"
-                    ></span></span
-                  ><span class="w-4 text-right text-muted">1</span>
-                </li>
-                <li class="flex items-center gap-3 text-sm">
-                  <span class="w-3 font-semibold">2</span
-                  ><span
-                    class="h-2 flex-1 overflow-hidden rounded-full bg-paper"
-                    ><span
-                      class="block h-full rounded-full bg-brand w-0"
-                    ></span></span
-                  ><span class="w-4 text-right text-muted">0</span>
-                </li>
-                <li class="flex items-center gap-3 text-sm">
-                  <span class="w-3 font-semibold">1</span
-                  ><span
-                    class="h-2 flex-1 overflow-hidden rounded-full bg-paper"
-                    ><span
-                      class="block h-full rounded-full bg-brand w-0"
-                    ></span></span
-                  ><span class="w-4 text-right text-muted">0</span>
-                </li>
+                    ><span class="w-4 text-right text-muted">{{ $ratingCounts[$i] }}</span>
+                  </li>
+                @endfor
               </ul>
             </section>
+
             <section class="rounded-[28px] border border-line bg-white p-6">
               <h2
                 class="text-[11px] font-bold uppercase tracking-[0.1em] text-muted"
               >
                 Recent feedback
               </h2>
+
               <ul class="mt-4 space-y-4">
-                <li>
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-sm font-bold">Putri Anggraini</span
-                    ><span
-                      class="inline-flex gap-0.5 align-middle"
-                      role="img"
-                      aria-label="5 out of 5 stars"
-                      ><span class="relative inline-block size-3"
-                        ><span class="absolute inset-0 text-[#e3e1dc]"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span
-                        ><span
-                          class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span></span
-                      ><span class="relative inline-block size-3"
-                        ><span class="absolute inset-0 text-[#e3e1dc]"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span
-                        ><span
-                          class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span></span
-                      ><span class="relative inline-block size-3"
-                        ><span class="absolute inset-0 text-[#e3e1dc]"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span
-                        ><span
-                          class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span></span
-                      ><span class="relative inline-block size-3"
-                        ><span class="absolute inset-0 text-[#e3e1dc]"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span
-                        ><span
-                          class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span></span
-                      ><span class="relative inline-block size-3"
-                        ><span class="absolute inset-0 text-[#e3e1dc]"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span
-                        ><span
-                          class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span></span
-                    ></span>
-                  </div>
-                  <p class="mt-1 text-sm leading-5 text-muted">
-                    Found my running group in Bogor within a day. The event
-                    registration is super smooth!
-                  </p>
-                </li>
-                <li>
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-sm font-bold">Dimas Saputra</span
-                    ><span
-                      class="inline-flex gap-0.5 align-middle"
-                      role="img"
-                      aria-label="5 out of 5 stars"
-                      ><span class="relative inline-block size-3"
-                        ><span class="absolute inset-0 text-[#e3e1dc]"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span
-                        ><span
-                          class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span></span
-                      ><span class="relative inline-block size-3"
-                        ><span class="absolute inset-0 text-[#e3e1dc]"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span
-                        ><span
-                          class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span></span
-                      ><span class="relative inline-block size-3"
-                        ><span class="absolute inset-0 text-[#e3e1dc]"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span
-                        ><span
-                          class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span></span
-                      ><span class="relative inline-block size-3"
-                        ><span class="absolute inset-0 text-[#e3e1dc]"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span
-                        ><span
-                          class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span></span
-                      ><span class="relative inline-block size-3"
-                        ><span class="absolute inset-0 text-[#e3e1dc]"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span
-                        ><span
-                          class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span></span
-                    ></span>
-                  </div>
-                  <p class="mt-1 text-sm leading-5 text-muted">
-                    The streak feature keeps me honest. Five weeks in and still
-                    going.
-                  </p>
-                </li>
-                <li>
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-sm font-bold">Ayu Lestari</span
-                    ><span
-                      class="inline-flex gap-0.5 align-middle"
-                      role="img"
-                      aria-label="4 out of 5 stars"
-                      ><span class="relative inline-block size-3"
-                        ><span class="absolute inset-0 text-[#e3e1dc]"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span
-                        ><span
-                          class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span></span
-                      ><span class="relative inline-block size-3"
-                        ><span class="absolute inset-0 text-[#e3e1dc]"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span
-                        ><span
-                          class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span></span
-                      ><span class="relative inline-block size-3"
-                        ><span class="absolute inset-0 text-[#e3e1dc]"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span
-                        ><span
-                          class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span></span
-                      ><span class="relative inline-block size-3"
-                        ><span class="absolute inset-0 text-[#e3e1dc]"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span
-                        ><span
-                          class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span></span
-                      ><span class="relative inline-block size-3"
-                        ><span class="absolute inset-0 text-[#e3e1dc]"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span
-                        ><span
-                          class="absolute inset-y-0 left-0 overflow-hidden text-brand w-0"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span></span
-                    ></span>
-                  </div>
-                  <p class="mt-1 text-sm leading-5 text-muted">
-                    Clean and easy to use. Would love more communities in Bali.
-                  </p>
-                </li>
-                <li>
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-sm font-bold">Bagus Wicaksono</span
-                    ><span
-                      class="inline-flex gap-0.5 align-middle"
-                      role="img"
-                      aria-label="5 out of 5 stars"
-                      ><span class="relative inline-block size-3"
-                        ><span class="absolute inset-0 text-[#e3e1dc]"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span
-                        ><span
-                          class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span></span
-                      ><span class="relative inline-block size-3"
-                        ><span class="absolute inset-0 text-[#e3e1dc]"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span
-                        ><span
-                          class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span></span
-                      ><span class="relative inline-block size-3"
-                        ><span class="absolute inset-0 text-[#e3e1dc]"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span
-                        ><span
-                          class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span></span
-                      ><span class="relative inline-block size-3"
-                        ><span class="absolute inset-0 text-[#e3e1dc]"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span
-                        ><span
-                          class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span></span
-                      ><span class="relative inline-block size-3"
-                        ><span class="absolute inset-0 text-[#e3e1dc]"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span
-                        ><span
-                          class="absolute inset-y-0 left-0 overflow-hidden text-brand w-full"
-                          ><svg class="size-3">
-                            <use href="#i-star" /></svg></span></span
-                    ></span>
-                  </div>
-                  <p class="mt-1 text-sm leading-5 text-muted">
-                    Registered for Jakarta City Run in under a minute. Great
-                    experience.
-                  </p>
-                </li>
+                @forelse ($recentFeedback as $feedback)
+                  <li>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-sm font-bold">{{ $feedback->user->name }}</span
+                      ><span
+                        class="inline-flex gap-0.5 align-middle"
+                        role="img"
+                        aria-label="{{ $feedback->rating }} out of 5 stars"
+                      >
+                        @for ($i = 1; $i <= 5; $i++)
+                          <span class="relative inline-block size-3">
+                            <span class="absolute inset-0 text-[#e3e1dc]">
+                              <svg class="size-3">
+                                <use href="#i-star" />
+                              </svg>
+                            </span>
+                            <span
+                              class="absolute inset-y-0 left-0 overflow-hidden {{ $i <= $feedback->rating ? 'text-brand' : 'text-transparent' }} w-full"
+                            >
+                              <svg class="size-3">
+                                <use href="#i-star" />
+                              </svg>
+                            </span>
+                          </span>
+                        @endfor
+                      </span>
+                    </div>
+                    <p class="mt-1 text-sm leading-5 text-muted">
+                      {{ $feedback->feedback }}
+                    </p>
+                  </li>
+                @empty
+                  <li class="text-sm text-muted">
+                    No feedback yet. Be the first to share your experience!
+                  </li>
+                @endforelse
               </ul>
             </section>
           </div>
         </div>
       </main>
+
+<script>
+    const ratingInput = document.getElementById('rating');
+    const ratingStars = document.querySelectorAll('.rating-star');
+    const ratingValue = document.getElementById('value');
+    const feedbackText = document.getElementById('text');
+    const characterCount = document.getElementById('count');
+
+    function updateStars(rating) {
+        ratingStars.forEach((star) => {
+            const starNumber = Number(star.dataset.rating);
+            const icon = star.querySelector('svg');
+
+            if (starNumber <= rating) {
+                icon.classList.remove('text-[#e3e1dc]');
+                icon.classList.add('text-brand');
+            } else {
+                icon.classList.remove('text-brand');
+                icon.classList.add('text-[#e3e1dc]');
+            }
+        });
+
+        ratingValue.textContent = rating > 0
+            ? `Your rating: ${rating} / 5`
+            : 'Select your rating';
+    }
+
+    ratingStars.forEach((star) => {
+        star.addEventListener('click', () => {
+            const rating = Number(star.dataset.rating);
+
+            ratingInput.value = rating;
+            updateStars(rating);
+        });
+    });
+
+    feedbackText.addEventListener('input', () => {
+        characterCount.textContent = feedbackText.value.length;
+    });
+
+    updateStars(Number(ratingInput.value));
+</script>
+
 @endsection

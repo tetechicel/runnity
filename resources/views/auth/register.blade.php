@@ -71,7 +71,8 @@
 
     <div class="grid min-h-screen lg:grid-cols-[656fr_624fr]">
       <!-- ===== Left: photo panel ===== -->
-      <aside class="relative hidden overflow-hidden bg-gradient-to-b from-amber-200 via-orange-300 to-stone-800 lg:block">
+      <aside class="relative hidden overflow-hidden bg-ink lg:block">
+        <img src="{{ asset('images/login.jpg') }}" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover" />
         <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 via-25% to-transparent to-45%"></div>
 
         <a href="{{ route('home') }}" class="absolute left-10 top-10 flex items-center gap-2.5">

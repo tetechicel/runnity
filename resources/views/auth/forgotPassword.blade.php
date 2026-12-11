@@ -1,9 +1,9 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Forgot your password — Runnity</title>
+    <title>Forgot your password &mdash; Runnity</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,8 +12,8 @@
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="assets/css/utilities.css" />
-    <link rel="stylesheet" href="assets/css/components-auth.css" />
+    <link rel="stylesheet" href="{{ asset('assets/css/utilities.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/css/components-auth.css') }}" />
   </head>
 
   <body class="bg-paper font-sans text-ink antialiased">
@@ -186,7 +186,7 @@
         ></div>
 
         <a
-          href="index.html"
+          href="{{ route('home') }}"
           class="absolute left-10 top-10 flex items-center gap-2.5"
         >
           <span
@@ -203,7 +203,7 @@
           <p
             class="font-display text-[34px] font-bold leading-[45px] tracking-[-0.02em] text-white"
           >
-            “Rest, reset, and run again.”
+            &ldquo;Rest, reset, and run again.&rdquo;
           </p>
           <p class="mt-4 text-base leading-6 text-white/70">
             Join 5,000+ runners across Jakarta, Bogor, Bekasi, Bandung and
@@ -215,7 +215,7 @@
       <!-- ===== Right: form panel ===== -->
       <section class="relative flex flex-col px-6 py-8 sm:px-10">
         <!-- mobile logo -->
-        <a href="index.html" class="mb-6 flex items-center gap-2.5 lg:hidden">
+        <a href="{{ route('home') }}" class="mb-6 flex items-center gap-2.5 lg:hidden">
           <span
             class="grid size-9 place-items-center rounded-xl bg-brand text-white"
             ><svg class="size-5"><use href="#i-logo" /></svg
@@ -225,7 +225,7 @@
           >
         </a>
         <a
-          href="index.html"
+          href="{{ route('home') }}"
           class="absolute right-10 top-8 hidden items-center gap-1.5 text-sm font-medium text-ink/60 transition hover:text-brand lg:inline-flex"
           ><svg class="size-3.5"><use href="#i-back" /></svg>Back to home</a
         >
@@ -248,50 +248,28 @@
                 you create a new password.
               </p>
 
-              <div id="form" class="mt-8 space-y-5">
+              <form id="form" action="{{ route('password.email') }}" method="POST" class="mt-8 space-y-5">
+                @csrf
+                @if (session('status'))
+                  <p role="status" class="rounded-2xl bg-green-50 px-4 py-3 text-sm text-green-700">{{ session('status') }}</p>
+                @endif
                 <div>
                   <label for="email" class="label">Email Address</label>
                   <div class="relative">
                     <svg class="field-icon"><use href="#i-mail" /></svg>
-                    <input
-                      id="email"
-                      name="email"
-                      type="email"
-                      placeholder="you@example.com"
-                      autocomplete="email"
-                      class="input"
-                    />
+                    <input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="you@example.com" autocomplete="email" class="input" required />
                   </div>
-                  <p class="field-error" role="alert"></p>
+                  @error('email')
+                    <p class="field-error" role="alert" style="display:block">{{ $message }}</p>
+                  @enderror
                 </div>
-                <a href="login.html" class="btn-primary"> Send Reset Link </a>
-              </div>
-            </div>
+                <button type="submit" class="btn-primary">Send Reset Link</button>
+              </form>
 
-            <div id="step-done" class="hidden">
-              <h1
-                class="mt-7 font-display text-4xl font-extrabold leading-[1.1] tracking-[-0.02em]"
-              >
-                Check your email
-              </h1>
-              <p class="mt-3 text-base leading-6 text-muted">
-                If an account exists for
-                <b id="sent-to" class="font-semibold text-ink"></b>, a reset
-                link is on its way.
-              </p>
-              <div class="notice mt-6">
-                <svg class="mt-0.5 size-4 shrink-0"><use href="#i-info" /></svg
-                ><span
-                  >Demo only — no real email is sent from this prototype.</span
-                >
-              </div>
-            </div>
-
-            <a
-              href="login.html"
-              class="mt-6 flex items-center justify-center gap-2 text-sm font-semibold transition hover:text-brand"
-              ><svg class="size-4"><use href="#i-back" /></svg>Back to Login</a
-            >
+              <a href="{{ route('login') }}" class="mt-6 flex items-center justify-center gap-2 text-sm font-semibold transition hover:text-brand">
+                <svg class="size-4"><use href="#i-back" /></svg>
+                Back to Login
+              </a>
           </div>
         </div>
       </section>

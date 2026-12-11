@@ -46,6 +46,9 @@
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 0.15s;
 }
+.field.pl-11 {
+  padding-left: 2.75rem;
+}
 .field::-moz-placeholder {
   --tw-text-opacity: 1;
   color: rgb(139 139 139 / var(--tw-text-opacity, 1));

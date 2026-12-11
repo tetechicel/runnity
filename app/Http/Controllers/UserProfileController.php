@@ -8,12 +8,92 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use App\Models\WebsiteRating;
 
 class UserProfileController extends Controller
 {
     public function show(Request $request)
     {
-        return view('user.profile', ['user' => $request->user()]);
+        $user = $request->user();
+
+        // TRAINING STATISTICS
+        $completedDates = $user->trainingCompletions()
+            ->whereDate('scheduled_date', '<=', Carbon::today())
+            ->pluck('scheduled_date')
+            ->map(function ($date) {
+                return Carbon::parse($date)->startOfDay();
+            })
+            ->unique()
+            ->sort()
+            ->values();
+
+        $bestStreak = 0;
+        $currentRun = 0;
+        $previousDate = null;
+
+        foreach ($completedDates as $date) {
+            if (
+                $previousDate &&
+                $previousDate->copy()->addDay()->isSameDay($date)
+            ) {
+                $currentRun++;
+            } else {
+                $currentRun = 1;
+            }
+
+            $bestStreak = max($bestStreak, $currentRun);
+            $previousDate = $date;
+        }
+
+        $currentStreak = 0;
+
+        if ($previousDate && (
+            $previousDate->isToday() ||
+            $previousDate->isYesterday()
+        )) {
+            $currentStreak = $currentRun;
+        }
+
+        $completedSessions = $user->trainingCompletions()->count();
+
+        // EVENT REGISTRATIONS
+        $registrations = $user->eventRegistrations()
+            ->with('event')
+            ->get();
+
+        $registrationCount = $registrations->count();
+
+        $pendingRegistrations = $registrations
+            ->where('registration_status', 'pending');
+
+        $toGoRegistrations = $registrations
+            ->where('registration_status', 'approved')
+            ->filter(function ($registration) {
+                return $registration->event &&
+                    $registration->event->event_date->isToday() ||
+                    ($registration->event &&
+                    $registration->event->event_date->isFuture());
+            });
+
+                // WEBSITE RATING
+        $userRating = $user->websiteRating;
+
+        $averageRating = WebsiteRating::avg('rating') ?? 0;
+
+        $totalRatings = WebsiteRating::count();
+
+                return view('user.profile', compact(
+            'user',
+            'currentStreak',
+            'completedSessions',
+            'registrationCount',
+            'pendingRegistrations',
+            'toGoRegistrations',
+            'userRating',
+            'averageRating',
+            'totalRatings'
+        ));
     }
 
     public function update(Request $request)

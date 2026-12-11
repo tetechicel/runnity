@@ -1,9 +1,9 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Login — Runnity</title>
+    <title>Login &mdash; Runnity</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -71,7 +71,8 @@
 
     <div class="grid min-h-screen lg:grid-cols-[656fr_624fr]">
       <!-- ===== Left: photo panel ===== -->
-      <aside class="relative hidden overflow-hidden bg-gradient-to-b from-amber-200 via-orange-300 to-stone-800 lg:block">
+      <aside class="relative hidden overflow-hidden bg-ink lg:block">
+        <img src="{{ asset('images/login.jpg') }}" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover" />
         <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 via-25% to-transparent to-45%"></div>
 
         <a href="{{ route('home') }}" class="absolute left-10 top-10 flex items-center gap-2.5">
@@ -87,7 +88,7 @@
 
         <div class="absolute inset-x-10 bottom-10 max-w-[460px]">
           <p class="font-display text-[34px] font-bold leading-[45px] tracking-[-0.02em] text-white">
-            “Every finish line starts with showing up.”
+            &ldquo;Every finish line starts with showing up.&rdquo;
           </p>
           <p class="mt-4 text-base leading-6 text-white/70">
             Join 5,000+ runners across Jakarta, Bogor, Bekasi, Bandung and
@@ -154,43 +155,13 @@
                   <input id="remember" type="checkbox" checked class="size-4 cursor-pointer rounded border-line accent-brand"/>
                   Remember me
                 </label>
-                <a href="{{ route('login') }}" class="font-semibold text-brand transition hover:text-brand-dark">
+                <a href="{{ route('password.request') }}" class="font-semibold text-brand transition hover:text-brand-dark">
                   Forgot Password?
                 </a>
               </div>
               <button type="submit" class="btn-primary">Login</button>
             </form>
 
-            <!-- demo accounts -->
-            <div class="mt-5 space-y-3">
-              <div class="rounded-2xl border border-line bg-white p-4">
-                <div class="flex items-center justify-between gap-3">
-                  <div class="min-w-0">
-                    <p class="text-sm font-semibold">Demo account</p>
-                    <p class="truncate text-sm text-muted">
-                      rizky@runnity.id · runnity123
-                    </p>
-                  </div>
-                  <a href="{{ route('home') }}" class="shrink-0 rounded-full bg-brand-tint px-4 py-2 text-sm font-bold text-brand-dark transition hover:bg-brand/20">
-                    Use demo
-                  </a>
-                </div>
-                <p class="mt-2 text-xs text-muted">
-                  If you reset the demo password, use the new one instead.
-                </p>
-              </div>
-              <div class="flex items-center justify-between gap-3 rounded-2xl border border-brand/20 bg-brand-tint p-4">
-                <div class="min-w-0">
-                  <p class="text-sm font-bold text-brand-dark">Admin demo</p>
-                  <p class="truncate text-sm text-ink/70">
-                    admin@runnity.com · admin123
-                  </p>
-                </div>
-                <a href="{{ route('home') }}" class="shrink-0 px-3 py-2 text-sm font-bold text-brand-dark transition hover:text-brand">
-                  Use admin
-                </a>
-              </div>
-            </div>
 
             <p class="mt-6 text-center text-sm text-ink/60">
               New to Runnity?

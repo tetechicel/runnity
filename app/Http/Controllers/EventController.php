@@ -62,7 +62,12 @@ class EventController extends Controller
     // MENAMPILKAN DETAIL EVENT UNTUK USER
     public function userShow(Event $event)
     {
-        return view('user.event.show', compact('event'));
+        $registration = EventRegistration::where('user_id', auth()->id())
+            ->where('event_id', $event->id)
+            ->latest()
+            ->first();
+
+        return view('user.event.show', compact('event', 'registration'));
     }
 
     // MENAMPILKAN SEMUA EVENT

@@ -20,9 +20,12 @@
                     alt="{{ $event->name }}"
                     class="absolute inset-0 h-full w-full object-cover"
                 >
-                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+                <div
+                    aria-hidden="true"
+                    style="position:absolute;right:0;bottom:0;left:0;height:50%;z-index:1;background:linear-gradient(to top,rgba(71,85,105,.82) 0%,rgba(100,116,139,.52) 55%,rgba(148,163,184,0) 100%);pointer-events:none;"
+                ></div>
             @endif
-            <div class="relative p-6 text-ink sm:p-9 {{ $event->poster ? 'text-white' : '' }}">
+            <div class="relative z-10 p-6 text-ink sm:p-9 {{ $event->poster ? 'text-white' : '' }}">
                 <span class="inline-block rounded-full bg-brand-tint px-3 py-1 text-xs font-semibold text-brand-dark">
                     {{ $event->event_date->isFuture() ? 'Upcoming' : 'Past Event' }}
                 </span>
@@ -128,12 +131,30 @@
                             Rp {{ number_format($event->registration_fee, 0, ',', '.') }}
                         @endif
                     </p>
-                  <a
-                    href="{{ route('user.events.registration', $event->id) }}"
-                    class="btn-primary mt-6 h-14 w-full text-base"
-                >
-                    Register Now
-                </a>
+                    @if ($event->registration_deadline && $event->registration_deadline->isPast())
+                        <button
+                            type="button"
+                            disabled
+                            class="mt-6 h-14 w-full cursor-not-allowed rounded-full bg-gray-200 px-6 text-base font-semibold text-red-600 opacity-75"
+                        >
+                            Registration Closed
+                        </button>
+                    @elseif ($registration && $registration->registration_status !== 'rejected')
+                        <button
+                            type="button"
+                            disabled
+                            class="mt-6 h-14 w-full cursor-not-allowed rounded-full bg-gray-200 px-6 text-base font-semibold text-red-600 opacity-75"
+                        >
+                            You've Registered
+                        </button>
+                    @else
+                        <a
+                            href="{{ route('user.events.registration', $event->id) }}"
+                            class="btn-primary mt-6 h-14 w-full text-base"
+                        >
+                            Register Now
+                        </a>
+                    @endif
                 </div>
             </aside>
         </div>

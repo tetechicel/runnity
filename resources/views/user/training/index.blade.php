@@ -229,11 +229,11 @@
                                         <button
                                             type="submit"
                                             title="Complete training"
-                                            class="grid size-11 place-items-center rounded-full bg-brand text-white transition hover:bg-brand-dark"
+                                            aria-label="Complete this session"
+                                            class="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-ink transition hover:bg-brand-dark"
                                         >
                                             <svg class="size-6" viewBox="0 0 24 24" fill="none">
-                                                <circle cx="12" cy="12" r="9" stroke="#ffffff" stroke-width="2" />
-                                                <path d="m8 12 2.5 2.5L16 9" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                                <path d="m8 12 2.5 2.5L16 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                                             </svg>
                                         </button>
                                     </form>
@@ -241,12 +241,11 @@
                                     <button
                                         type="button"
                                         title="Training not available yet"
-                                        class="grid size-11 cursor-not-allowed place-items-center rounded-full bg-slate-100"
+                                        class="grid size-10 shrink-0 cursor-not-allowed place-items-center rounded-full border border-slate-200 bg-slate-100 ring-0"
                                         disabled
                                     >
-                                        <svg class="size-10" viewBox="0 0 24 24" fill="none">
-                                            <circle cx="12" cy="12" r="10" stroke="#e2e8f0" stroke-width="1.5" />
-                                            <path d="m8 12 2.5 2.5L16 9" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                        <svg class="size-6" viewBox="0 0 24 24" fill="none">
+                                            <path d="m8 12 2.5 2.5L16 9" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                                         </svg>
                                     </button>
                                 @endif
@@ -262,7 +261,7 @@
                                     <button
                                         type="submit"
                                         title="Delete training"
-                                        class="grid size-11 place-items-center rounded-full bg-red-50 text-red-600 transition hover:bg-red-100"
+                                        class="grid size-10 shrink-0 place-items-center rounded-full text-ink transition hover:bg-paper hover:text-red-600"
                                     >
                                         <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" />

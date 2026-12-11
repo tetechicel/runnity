@@ -8,20 +8,23 @@ use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminProfileController;
 use App\Http\Controllers\UserProfileController;
 use App\Http\Controllers\TrainingScheduleController;
+use App\Http\Controllers\RatingController;
+use App\Http\Controllers\UserDashboardController;
+use App\Http\Controllers\PublicController;
 
 
 // HALAMAN PUBLIK
-Route::get('/', function () {
-    return view('public.landing');
-})->name('home');
-
-Route::view('/communities', 'public.communities')->name('communities');
-Route::view('/events', 'public.events')->name('events');
+Route::get('/', [PublicController::class, 'landing'])->name('home');
 
 // LOGIN & REGISTER 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
+
+    Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
+    Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
 
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
@@ -36,7 +39,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
 Route::middleware(['auth', 'role:user'])->group(function () {
 
     // Dashboard
-    Route::view('/dashboard', 'user.dashboard')
+    Route::get('/dashboard', [UserDashboardController::class, 'index'])
         ->name('user.dashboard');
 
     // Profile
@@ -76,8 +79,14 @@ Route::middleware(['auth', 'role:user'])->group(function () {
         ->name('user.training.destroy');
 
     // Rating
-    Route::view('/user/rating', 'user.rating')
+    Route::get('/user/rating', [RatingController::class, 'index'])
         ->name('user.rating');
+
+    Route::post('/user/rating', [RatingController::class, 'store'])
+        ->name('user.rating.store');
+
+    Route::get('/user/rating/submitted', [RatingController::class, 'submitted'])
+        ->name('user.rating.submitted');
 
     // Halaman form registrasi
     Route::get('/user/event/{event}/register', [EventController::class, 'registration'])
@@ -123,6 +132,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // REGISTRATIONS
     Route::get('/registrations', [AdminDashboardController::class, 'registrations'])->name('registrations');
-
+    Route::post('/registrations/approve-pending', [AdminDashboardController::class, 'approvePendingRegistrations'])->name('registrations.approve-pending');
+    Route::post('/registrations/{registration}/approve', [AdminDashboardController::class, 'approveRegistration'])->name('registrations.approve');
+    Route::post('/registrations/{registration}/reject', [AdminDashboardController::class, 'rejectRegistration'])->name('registrations.reject');
 });
 
